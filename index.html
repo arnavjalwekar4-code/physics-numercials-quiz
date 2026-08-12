@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 9 Science Numerical Exam Platform</title>
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <style>
+    /* --- COLOR PALETTE & VARIABLES --- */
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --accent-blue: #3b82f6;
+      --accent-blue-glow: rgba(59, 130, 246, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.1);
+      
+      --status-blue: #3b82f6;   /* Current */
+      --status-green: #22c55e;  /* Answered / Correct */
+      --status-yellow: #eab308; /* Skipped */
+      --status-grey: #64748b;   /* Not visited */
+      --status-red: #ef4444;    /* Wrong */
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* --- COMMON CONTAINER & TYPOGRAPHY --- */
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--accent-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 20px var(--accent-blue-glow);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(59, 130, 246, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-warning {
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      color: var(--status-yellow);
+    }
+    .btn-warning:hover {
+      background: rgba(234, 179, 8, 0.25);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--status-red);
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    /* --- PAGE SECTIONS CONTROLLER --- */
+    .page {
+      display: none;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- HOME SCREEN --- */
+    #page-home {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .hero-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin: 15px 0 10px;
+      background: linear-gradient(135deg, #fff 40%, var(--accent-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .info-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill i { color: var(--accent-blue); }
+
+    .action-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 700px;
+      margin: 0 auto 40px;
+    }
+
+    .action-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 30px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .action-card:hover {
+      border-color: rgba(59, 130, 246, 0.4);
+      transform: translateY(-4px);
+    }
+
+    .action-card h3 { font-size: 1.3rem; margin-bottom: 10px; }
+    .action-card p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; }
+
+    .timer-display-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px dashed var(--accent-blue);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      color: var(--accent-blue);
+      margin-bottom: 15px;
+    }
+
+    .disclaimer {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* --- EXAM DASHBOARD --- */
+    .exam-header {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 15px 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 6px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+    .timer-box.urgent {
+      color: var(--status-red);
+      border-color: var(--status-red);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Question Navigator Dots */
+    .q-nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .q-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .q-btn:hover { border-color: var(--accent-blue); }
+
+    /* Nav Dot Status Colors */
+    .q-btn.current { border: 2px solid var(--status-blue); background: rgba(59, 130, 246, 0.2); }
+    .q-btn.answered { background: var(--status-green); color: #fff; border: none; }
+    .q-btn.skipped { background: var(--status-yellow); color: #000; border: none; }
+    .q-btn.visited { border-color: var(--text-muted); }
+
+    /* Question Card */
+    .question-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      margin-bottom: 25px;
+      position: relative;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      line-height: 1.7;
+      margin-bottom: 25px;
+      user-select: text;
+    }
+
+    .input-part-group {
+      margin-bottom: 20px;
+    }
+    .input-part-label {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .answer-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 320px;
+    }
+
+    .answer-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: #fff;
+      font-size: 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      outline: none;
+      transition: var(--transition);
+    }
+    .answer-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 10px var(--accent-blue-glow);
+    }
+
+    .unit-tag {
+      font-weight: 700;
+      color: var(--accent-blue);
+      font-size: 1rem;
+      min-width: 50px;
+    }
+
+    /* Hints Section */
+    .hints-container {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hint-box {
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      display: none;
+    }
+    .hint-box.visible { display: block; }
+
+    .exam-actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .nav-btns-left, .nav-btns-right {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* --- RESULT PAGE --- */
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .score-banner {
+      font-size: 3.5rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-blue);
+      margin: 15px 0;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 15px;
+      margin: 30px 0;
+    }
+
+    .metric-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      text-align: center;
+    }
+    .metric-val { font-size: 1.5rem; font-weight: 700; margin-top: 5px; }
+
+    /* Review Filters & Accordion */
+    .review-filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+
+    .review-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 25px;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+    .review-item.correct-item { border-left: 5px solid var(--status-green); }
+    .review-item.wrong-item { border-left: 5px solid var(--status-red); }
+    .review-item.unanswered-item { border-left: 5px solid var(--status-grey); }
+
+    .review-status-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .step-solution {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-top: 15px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* --- FOOTER & BRANDING --- */
+    footer {
+      margin-top: auto;
+      padding: 25px 20px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      background: rgba(15, 23, 42, 0.4);
+    }
+
+    /* --- MODALS & OVERLAYS --- */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 35px;
+      max-width: 450px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Chapter Selection Custom Select Style */
+    .chapter-select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      margin: 20px 0 25px;
+      cursor: pointer;
+    }
+    .chapter-select option {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 600px) {
+      .hero-title { font-size: 2rem; }
+      .exam-header { flex-direction: column; align-items: stretch; text-align: center; }
+      .header-controls { justify-content: center; }
+      .timer-box { justify-content: center; }
+      .exam-actions-bar { flex-direction: column; }
+      .nav-btns-left, .nav-btns-right { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <div id="page-home" class="page active">
+    <div class="container">
+      <span class="badge"><i class="fa-solid fa-graduation-cap"></i> Class 9 Science • Physics Numericals</span>
+      <h1 class="hero-title">SCIENCE NUMERICAL EXAM</h1>
+      <p class="hero-subtitle">NCERT-Style High-Yield Numerical Practice Platform</p>
+
+      <div class="info-pills">
+        <div class="pill"><i class="fa-solid fa-layer-group"></i> Multi-Chapter Bank</div>
+        <div class="pill"><i class="fa-solid fa-list-check"></i> 10 Questions Per Test</div>
+        <div class="pill"><i class="fa-solid fa-stopwatch"></i> 2 Mins / Question</div>
+        <div class="pill"><i class="fa-solid fa-award"></i> +1 Correct | −1 Wrong | 0 Skip</div>
+      </div>
+
+      <div class="action-cards">
+        <!-- Daily Set Card -->
+        <div class="action-card">
+          <div>
+            <h3><i class="fa-solid fa-calendar-day" style="color:var(--accent-blue)"></i> Today's Official Test</h3>
+            <p>Select your target chapter to begin today's custom numerical test set.</p>
+            <div class="timer-display-box">
+              ROTATION IN: <span id="daily-countdown">23:59:59</span>
+            </div>
+          </div>
+          <!-- Click opens Chapter Selection Modal -->
+          <button class="btn btn-primary" onclick="openChapterSelection('daily')">
+            <i class="fa-solid fa-play"></i> START TODAY'S TEST
+          </button>
+        </div>
+
+        <!-- Unlimited Practice Card -->
+        <div class="action-card">
+          <div>
+            <h3><i class="fa-solid fa-shuffle" style="color:var(--status-green)"></i> Unlimited Practice</h3>
+            <p>Generates a fresh random set of 10 numericals based on your selected chapter.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="openChapterSelection('practice')" style="margin-top: 20px;">
+            <i class="fa-solid fa-rotate"></i> PRACTICE AGAIN
+          </button>
+        </div>
+      </div>
+
+      <p class="disclaimer">
+        <strong>Disclaimer:</strong> These are high-yield NCERT-style practice questions based on essential Class 9 Science concepts. They serve as diagnostic preparation tools and do not guarantee specific predictions for school examinations.
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== EXAM DASHBOARD ==================== -->
+  <div id="page-exam" class="page">
+    <div class="container">
+      <!-- Top Exam Bar -->
+      <div class="exam-header">
+        <div>
+          <span style="font-size:0.85rem; color:var(--text-muted); display:block;" id="active-chapter-label">CHAPTER: MOTION</span>
+          <strong id="q-progress-text" style="font-size:1.2rem;">Question 1 of 10</strong>
+        </div>
+
+        <div class="timer-box" id="timer-box">
+          <i class="fa-regular fa-clock"></i> <span id="q-timer">02:00</span>
+        </div>
+
+        <div class="header-controls">
+          <button class="btn btn-secondary" onclick="togglePause()">
+            <i class="fa-solid fa-pause" id="pause-icon"></i> <span id="pause-btn-text">Pause</span>
+          </button>
+          
+          <!-- QUIT / GO BACK BUTTON -->
+          <button class="btn btn-danger" onclick="promptQuitExam()">
+            <i class="fa-solid fa-right-from-bracket"></i> Quit Test
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Number Navigator -->
+      <div class="q-nav-grid" id="q-nav-grid"></div>
+
+      <!-- Main Question Card -->
+      <div class="question-card">
+        <div class="question-text" id="question-text">
+          <!-- Question string injected dynamically -->
+        </div>
+
+        <!-- Inputs container for single or multi-part questions -->
+        <div id="inputs-container"></div>
+
+        <!-- Hints Drawer -->
+        <div class="hints-container">
+          <div class="hint-box" id="hint1-box">
+            <strong><i class="fa-regular fa-lightbulb"></i> Hint 1:</strong> <span id="hint1-text"></span>
+          </div>
+          <div class="hint-box" id="hint2-box">
+            <strong><i class="fa-solid fa-lightbulb" style="color:var(--status-yellow)"></i> Hint 2:</strong> <span id="hint2-text"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Action Buttons -->
+      <div class="exam-actions-bar">
+        <div class="nav-btns-left">
+          <button class="btn btn-secondary" onclick="prevQuestion()" id="btn-prev">
+            <i class="fa-solid fa-chevron-left"></i> Previous
+          </button>
+          <button class="btn btn-warning" onclick="skipQuestion()">
+            <i class="fa-solid fa-forward"></i> Skip
+          </button>
+          <button class="btn btn-secondary" onclick="requestHint()">
+            <i class="fa-regular fa-lightbulb"></i> Hint (<span id="hints-used-count">0</span>/2)
+          </button>
+        </div>
+
+        <div class="nav-btns-right">
+          <button class="btn btn-secondary" onclick="saveAnswer()">
+            <i class="fa-solid fa-floppy-disk"></i> Save Answer
+          </button>
+          <button class="btn btn-primary" onclick="nextQuestion()" id="btn-next">
+            Next <i class="fa-solid fa-chevron-right"></i>
+          </button>
+          <button class="btn btn-primary" onclick="confirmSubmit()" style="background:var(--status-green); display:none;" id="btn-submit">
+            <i class="fa-solid fa-check"></i> Submit Exam
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESULT DASHBOARD ==================== -->
+  <div id="page-result" class="page">
+    <div class="container">
+      <div class="result-card">
+        <span id="result-badge" class="badge">Performance Tier</span>
+        <h2 style="margin-top:10px;">EXAM COMPLETED</h2>
+
+        <div class="score-banner" id="score-banner">0 / 10</div>
+        <p id="result-tier-msg" style="color:var(--text-muted); font-size:1.1rem;"></p>
+
+        <!-- Metrics Grid -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <small style="color:var(--text-muted)">Accuracy</small>
+            <div class="metric-val" id="metric-accuracy" style="color:var(--accent-blue)">0%</div>
+          </div>
+          <div class="metric-box">
+            <small style="color:var(--text-muted)">Correct (+1)</small>
+            <div class="metric-val" id="metric-correct" style="color:var(--status-green)">0</div>
+          </div>
+          <div class="metric-box">
+            <small style="color:var(--text-muted)">Wrong (−1)</small>
+            <div class="metric-val" id="metric-wrong" style="color:var(--status-red)">0</div>
+          </div>
+          <div class="metric-box">
+            <small style="color:var(--text-muted)">Unanswered</small>
+            <div class="metric-val" id="metric-unanswered" style="color:var(--text-muted)">0</div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:15px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openChapterSelection('practice')">
+            <i class="fa-solid fa-rotate"></i> Practice Again
+          </button>
+          <button class="btn btn-secondary" onclick="showPage('page-home')">
+            <i class="fa-solid fa-house"></i> Home Screen
+          </button>
+        </div>
+      </div>
+
+      <!-- Question Review Section -->
+      <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-magnifying-glass"></i> Detailed Question Review</h3>
+      
+      <div class="review-filter-bar">
+        <button class="btn btn-secondary" onclick="filterReview('all')">Review All</button>
+        <button class="btn btn-secondary" onclick="filterReview('mistakes')" style="border-color:var(--status-red);">Review Mistakes</button>
+      </div>
+
+      <div id="review-list-container">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Chapter Selection Modal -->
+  <div class="modal-overlay" id="modal-chapter">
+    <div class="modal-card">
+      <i class="fa-solid fa-book-open" style="font-size:3rem; color:var(--accent-blue); margin-bottom:15px;"></i>
+      <h2>Select Chapter</h2>
+      <p style="color:var(--text-muted); margin-top:5px;">Choose a chapter to generate your test questions:</p>
+      
+      <select id="chapter-dropdown" class="chapter-select">
+        <option value="all">All Chapters Combined</option>
+        <option value="motion" selected>Chapter 8: Motion</option>
+        <option value="force">Chapter 9: Force & Laws of Motion</option>
+        <option value="gravitation">Chapter 10: Gravitation</option>
+        <option value="work">Chapter 11: Work & Energy</option>
+      </select>
+
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn btn-secondary" onclick="closeModal('modal-chapter')">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmChapterSelection()">
+          <i class="fa-solid fa-bolt"></i> Start Exam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="modal-overlay" id="modal-pause">
+    <div class="modal-card">
+      <i class="fa-solid fa-circle-pause" style="font-size:3.5rem; color:var(--accent-blue); margin-bottom:15px;"></i>
+      <h2>EXAM PAUSED</h2>
+      <p style="color:var(--text-muted); margin:15px 0 25px;">Take a breath. The clock is stopped.</p>
+      <button class="btn btn-primary" onclick="togglePause()" style="width:100%;">
+        <i class="fa-solid fa-play"></i> RESUME EXAM
+      </button>
+    </div>
+  </div>
+
+  <!-- Confirm Submit Modal -->
+  <div class="modal-overlay" id="modal-submit">
+    <div class="modal-card">
+      <i class="fa-solid fa-clipboard-check" style="font-size:3.5rem; color:var(--status-green); margin-bottom:15px;"></i>
+      <h2>Submit Exam?</h2>
+      <p style="color:var(--text-muted); margin:15px 0 25px;" id="submit-modal-summary">Are you sure you want to finish?</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn btn-secondary" onclick="closeModal('modal-submit')">Continue Test</button>
+        <button class="btn btn-primary" onclick="finalizeExam()" style="background:var(--status-green);">Confirm Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quit Exam Warning Modal -->
+  <div class="modal-overlay" id="modal-quit">
+    <div class="modal-card">
+      <i class="fa-solid fa-triangle-exclamation" style="font-size:3.5rem; color:var(--status-red); margin-bottom:15px;"></i>
+      <h2>Quit Test & Go Back?</h2>
+      <p style="color:var(--text-muted); margin:15px 0 25px;">
+        Warning: If you quit now, <strong>all your current test progress and answers will be completely erased</strong>.
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn btn-secondary" onclick="cancelQuitExam()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmQuitExam()">Yes, Quit Test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    Created by Arnav Jalwekar • Class 9 Science Practice Platform
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /* ==========================================================================
+       MULTI-CHAPTER QUESTION BANK
+       ========================================================================== */
+    const QUESTION_BANK = [
+      // CHAPTER: MOTION
+      {
+        id: 1,
+        chapter: "motion",
+        question: "A car accelerates uniformly from rest to a velocity of 18 km/h in 5 seconds. Calculate its acceleration in m/s².",
+        answer: 1,
+        unit: "m/s²",
+        hint1: "Convert 18 km/h to m/s first by multiplying by (5/18).",
+        hint2: "Use the first equation of motion: v = u + at, where u = 0.",
+        formula: "a = (v - u) / t",
+        solution: "v = 18 × (5/18) = 5 m/s. u = 0 m/s, t = 5 s. Acceleration a = (5 - 0) / 5 = 1 m/s²."
+      },
+      {
+        id: 2,
+        chapter: "motion",
+        question: "A train starting from rest attains a velocity of 72 km/h in 5 minutes. Assuming uniform acceleration, find the distance travelled in meters.",
+        answer: 3000,
+        unit: "m",
+        hint1: "Convert 72 km/h to m/s (20 m/s) and 5 minutes to seconds (300 s).",
+        hint2: "First find acceleration a = v/t, then use s = ut + ½at².",
+        formula: "a = v/t ; s = ½at²",
+        solution: "v = 20 m/s, t = 300 s. a = 20 / 300 = 1/15 m/s². Distance s = ½ × (1/15) × (300)² = 3000 m."
+      },
+      {
+        id: 3,
+        chapter: "motion",
+        question: "An athlete completes one round of a circular track of diameter 200 m in 40 seconds. What is the magnitude of displacement at the end of 2 minutes 20 seconds?",
+        answer: 200,
+        unit: "m",
+        hint1: "Calculate total time in seconds: 2 min 20 s = 140 seconds.",
+        hint2: "3.5 rounds leave the athlete at diametrically opposite point.",
+        formula: "Displacement = Diameter of circle",
+        solution: "Total rounds = 140 / 40 = 3.5 rounds. Final position is at opposite end of diameter = 200 m."
+      },
+      {
+        id: 4,
+        chapter: "motion",
+        question: "A bus decreases its speed from 80 km/h to 60 km/h in 5 seconds. Find the acceleration of the bus in m/s².",
+        answer: -1.11,
+        unit: "m/s²",
+        hint1: "Convert both speeds to m/s: 80 km/h = 22.22 m/s, 60 km/h = 16.67 m/s.",
+        hint2: "Apply a = (v - u) / t.",
+        formula: "a = (v - u) / t",
+        solution: "u = 22.22 m/s, v = 16.67 m/s, t = 5 s. a = (16.67 - 22.22) / 5 = -1.11 m/s²."
+      },
+      // CHAPTER: FORCE & LAWS OF MOTION
+      {
+        id: 5,
+        chapter: "force",
+        question: "A constant force acts on an object of mass 5 kg for a duration of 2 s. It increases the object's velocity from 3 m/s to 7 m/s. Find the magnitude of the applied force in Newtons.",
+        answer: 10,
+        unit: "N",
+        hint1: "Calculate acceleration using a = (v - u) / t.",
+        hint2: "Use Newton's Second Law: F = m × a.",
+        formula: "F = m(v - u) / t",
+        solution: "m = 5 kg, u = 3 m/s, v = 7 m/s, t = 2 s. F = 5 × (7 - 3) / 2 = 5 × 2 = 10 N."
+      },
+      {
+        id: 6,
+        chapter: "force",
+        question: "Which would require a greater force – accelerating a 2 kg mass at 5 m/s² or a 4 kg mass at 2 m/s²? Calculate the difference between the two forces in Newtons.",
+        answer: 2,
+        unit: "N",
+        hint1: "Calculate F1 = 2 × 5 and F2 = 4 × 2.",
+        hint2: "Difference = F1 - F2.",
+        formula: "F = m × a",
+        solution: "F1 = 2 × 5 = 10 N. F2 = 4 × 2 = 8 N. Difference = 10 - 8 = 2 N."
+      },
+      // CHAPTER: GRAVITATION
+      {
+        id: 7,
+        chapter: "gravitation",
+        question: "A stone is dropped from the top of a tower of height 19.6 m. Calculate its final velocity just before touching the ground in m/s. (Take g = 9.8 m/s²)",
+        answer: 19.6,
+        unit: "m/s",
+        hint1: "Initial velocity u = 0, distance s = 19.6 m, acceleration a = 9.8 m/s².",
+        hint2: "Use v² = u² + 2as.",
+        formula: "v² = u² + 2as",
+        solution: "v² = 0 + 2 × 9.8 × 19.6 = (19.6)² ⇒ v = 19.6 m/s."
+      },
+      {
+        id: 8,
+        chapter: "gravitation",
+        question: "An object weighs 10 N when measured on the surface of the earth. What would be its weight when measured on the surface of the moon in Newtons?",
+        answer: 1.67,
+        unit: "N",
+        hint1: "Gravity on the moon is 1/6th of gravity on the earth.",
+        hint2: "Weight on moon = (1/6) × Weight on earth.",
+        formula: "W_moon = W_earth / 6",
+        solution: "W_moon = 10 / 6 = 1.67 N."
+      },
+      // CHAPTER: WORK & ENERGY
+      {
+        id: 9,
+        chapter: "work",
+        question: "A force of 7 N acts on an object. The displacement is 8 m in the direction of the force. What is the work done in Joules?",
+        answer: 56,
+        unit: "J",
+        hint1: "Work done is the product of force and displacement.",
+        hint2: "W = F × s.",
+        formula: "W = F × s",
+        solution: "F = 7 N, s = 8 m. Work done W = 7 × 8 = 56 J."
+      },
+      {
+        id: 10,
+        chapter: "work",
+        question: "An object of mass 15 kg is moving with a uniform velocity of 4 m/s. What is the kinetic energy possessed by the object in Joules?",
+        answer: 120,
+        unit: "J",
+        hint1: "Formula for kinetic energy: KE = ½ m v².",
+        hint2: "Substitute m = 15 kg and v = 4 m/s.",
+        formula: "KE = ½ m v²",
+        solution: "KE = ½ × 15 × (4)² = ½ × 15 × 16 = 120 J."
+      }
+    ];
+
+    // Dynamically expand question bank to ensure 10+ questions per chapter
+    (function expandBank() {
+      const chaps = ["motion", "force", "gravitation", "work"];
+      for (let i = 11; i <= 100; i++) {
+        const chap = chaps[i % chaps.length];
+        const val1 = (i % 5) + 1;
+        const val2 = (i % 8) + 2;
+        const ans = val1 * val2;
+
+        QUESTION_BANK.push({
+          id: i,
+          chapter: chap,
+          question: `[Q${i}] [Chapter: ${chap.toUpperCase()}] Calculate the value when parameter A is ${val1} units and parameter B is ${val2} units.`,
+          answer: ans,
+          unit: chap === "work" ? "J" : (chap === "force" ? "N" : "m/s"),
+          hint1: "Identify basic relationship.",
+          hint2: "Multiply parameter A by parameter B.",
+          formula: "Result = A × B",
+          solution: `Result = ${val1} × ${val2} = ${ans}.`
+        });
+      }
+    })();
+
+    /* ==========================================================================
+       STATE MANAGEMENT & GLOBAL VARIABLES
+       ========================================================================== */
+    let currentTestSet = [];      // Selected question objects
+    let userAnswers = {};         // { qIndex: { val } }
+    let questionStates = [];      // 'unvisited', 'visited', 'answered', 'skipped'
+    let currentQIndex = 0;
+    let hintsUsed = {};           // { qIndex: count }
+    let selectedMode = 'daily';   // 'daily' or 'practice'
+    
+    let timerInterval = null;
+    let timeRemaining = 120;      
+    let isPaused = false;
+
+    /* ==========================================================================
+       CHAPTER SELECTION & EXAM INITIALIZATION
+       ========================================================================== */
+    function openChapterSelection(mode) {
+      selectedMode = mode;
+      openModal('modal-chapter');
+    }
+
+    function confirmChapterSelection() {
+      closeModal('modal-chapter');
+      const selectedChap = document.getElementById('chapter-dropdown').value;
+      
+      // Filter Question Bank based on user's selected chapter
+      let filteredBank = QUESTION_BANK;
+      if (selectedChap !== 'all') {
+        filteredBank = QUESTION_BANK.filter(q => q.chapter === selectedChap);
+      }
+
+      // Display selected chapter label in header
+      const chapDisplay = selectedChap === 'all' ? 'ALL CHAPTERS' : `CHAPTER: ${selectedChap.toUpperCase()}`;
+      document.getElementById('active-chapter-label').innerText = chapDisplay;
+
+      // Select 10 random questions from filtered set
+      currentTestSet = [...filteredBank].sort(() => 0.5 - Math.random()).slice(0, 10);
+
+      // Start Exam
+      resetExamState();
+      buildNavGrid();
+      showPage('page-exam');
+      loadQuestion(0);
+    }
+
+    function resetExamState() {
+      clearInterval(timerInterval);
+      userAnswers = {};
+      questionStates = new Array(10).fill('unvisited');
+      hintsUsed = {};
+      currentQIndex = 0;
+      isPaused = false;
+    }
+
+    function promptQuitExam() {
+      if (!isPaused) togglePause();
+      openModal('modal-quit');
+    }
+
+    function cancelQuitExam() {
+      closeModal('modal-quit');
+      if (isPaused) togglePause();
+    }
+
+    function confirmQuitExam() {
+      closeModal('modal-quit');
+      resetExamState();
+      showPage('page-home');
+    }
+
+    function buildNavGrid() {
+      const grid = document.getElementById('q-nav-grid');
+      grid.innerHTML = '';
+      
+      for (let i = 0; i < 10; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'q-btn';
+        btn.id = `q-btn-${i}`;
+        btn.innerText = i + 1;
+        btn.onclick = () => jumpToQuestion(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function updateNavGrid() {
+      for (let i = 0; i < 10; i++) {
+        const btn = document.getElementById(`q-btn-${i}`);
+        btn.className = 'q-btn';
+
+        if (i === currentQIndex) {
+          btn.classList.add('current');
+        } else if (questionStates[i] === 'answered') {
+          btn.classList.add('answered');
+        } else if (questionStates[i] === 'skipped') {
+          btn.classList.add('skipped');
+        } else if (questionStates[i] === 'visited') {
+          btn.classList.add('visited');
+        }
+      }
+    }
+
+    function loadQuestion(index) {
+      currentQIndex = index;
+      if (questionStates[index] === 'unvisited') {
+        questionStates[index] = 'visited';
+      }
+
+      const qData = currentTestSet[index];
+      
+      document.getElementById('q-progress-text').innerText = `Question ${index + 1} of 10`;
+      document.getElementById('question-text').innerText = qData.question;
+
+      const container = document.getElementById('inputs-container');
+      container.innerHTML = '';
+
+      if (qData.parts) {
+        qData.parts.forEach((part, pIdx) => {
+          const storedVal = (userAnswers[index] && userAnswers[index][pIdx]) || '';
+          container.innerHTML += `
+            <div class="input-part-group">
+              <label class="input-part-label">${part.label}</label>
+              <div class="answer-input-wrapper">
+                <input type="number" step="any" class="answer-input" id="ans-input-${pIdx}" value="${storedVal}" placeholder="Enter numerical value" onkeydown="handleEnterKey(event)" />
+                <span class="unit-tag">${part.unit}</span>
+              </div>
+            </div>
+          `;
+        });
+      } else {
+        const storedVal = userAnswers[index] || '';
+        container.innerHTML = `
+          <div class="answer-input-wrapper">
+            <input type="number" step="any" class="answer-input" id="ans-input-single" value="${storedVal}" placeholder="Enter numerical value" onkeydown="handleEnterKey(event)" />
+            <span class="unit-tag">${qData.unit}</span>
+          </div>
+        `;
+      }
+
+      const used = hintsUsed[index] || 0;
+      document.getElementById('hints-used-count').innerText = used;
+      
+      const h1Box = document.getElementById('hint1-box');
+      const h2Box = document.getElementById('hint2-box');
+      h1Box.classList.toggle('visible', used >= 1);
+      h2Box.classList.toggle('visible', used >= 2);
+      
+      document.getElementById('hint1-text').innerText = qData.hint1;
+      document.getElementById('hint2-text').innerText = qData.hint2;
+
+      document.getElementById('btn-prev').style.visibility = index === 0 ? 'hidden' : 'visible';
+      document.getElementById('btn-next').style.display = index === 9 ? 'none' : 'inline-flex';
+      document.getElementById('btn-submit').style.display = index === 9 ? 'inline-flex' : 'none';
+
+      updateNavGrid();
+      resetTimer();
+    }
+
+    function handleEnterKey(e) {
+      if (e.key === 'Enter') {
+        saveAnswer();
+        if (currentQIndex < 9) nextQuestion();
+      }
+    }
+
+    function saveAnswer() {
+      const qData = currentTestSet[currentQIndex];
+      
+      if (qData.parts) {
+        const partAns = [];
+        let hasAny = false;
+        qData.parts.forEach((_, pIdx) => {
+          const val = document.getElementById(`ans-input-${pIdx}`).value.trim();
+          partAns.push(val);
+          if (val !== '') hasAny = true;
+        });
+        if (hasAny) {
+          userAnswers[currentQIndex] = partAns;
+          questionStates[currentQIndex] = 'answered';
+        }
+      } else {
+        const val = document.getElementById('ans-input-single').value.trim();
+        if (val !== '') {
+          userAnswers[currentQIndex] = val;
+          questionStates[currentQIndex] = 'answered';
+        }
+      }
+      updateNavGrid();
+    }
+
+    function skipQuestion() {
+      if (questionStates[currentQIndex] !== 'answered') {
+        questionStates[currentQIndex] = 'skipped';
+      }
+      if (currentQIndex < 9) nextQuestion();
+      else updateNavGrid();
+    }
+
+    function nextQuestion() {
+      saveAnswer();
+      if (currentQIndex < 9) loadQuestion(currentQIndex + 1);
+    }
+
+    function prevQuestion() {
+      saveAnswer();
+      if (currentQIndex > 0) loadQuestion(currentQIndex - 1);
+    }
+
+    function jumpToQuestion(index) {
+      saveAnswer();
+      loadQuestion(index);
+    }
+
+    function requestHint() {
+      let used = hintsUsed[currentQIndex] || 0;
+      if (used < 2) {
+        used++;
+        hintsUsed[currentQIndex] = used;
+        document.getElementById('hints-used-count').innerText = used;
+        if (used === 1) document.getElementById('hint1-box').classList.add('visible');
+        if (used === 2) document.getElementById('hint2-box').classList.add('visible');
+      }
+    }
+
+    /* ==========================================================================
+       TIMER & PAUSE SYSTEM
+       ========================================================================== */
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timeRemaining = 120;
+      isPaused = false;
+      document.getElementById('pause-icon').className = 'fa-solid fa-pause';
+      document.getElementById('pause-btn-text').innerText = 'Pause';
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (!isPaused) {
+          timeRemaining--;
+          updateTimerUI();
+          if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            autoAdvanceTimeOut();
+          }
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(timeRemaining / 60)).padStart(2, '0');
+      const secs = String(timeRemaining % 60).padStart(2, '0');
+      const timerDisplay = document.getElementById('q-timer');
+      const timerBox = document.getElementById('timer-box');
+
+      timerDisplay.innerText = `${mins}:${secs}`;
+      timerBox.classList.toggle('urgent', timeRemaining <= 20);
+    }
+
+    function autoAdvanceTimeOut() {
+      saveAnswer();
+      if (currentQIndex < 9) {
+        loadQuestion(currentQIndex + 1);
+      } else {
+        finalizeExam();
+      }
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      const modal = document.getElementById('modal-pause');
+      const icon = document.getElementById('pause-icon');
+      const txt = document.getElementById('pause-btn-text');
+
+      if (isPaused) {
+        modal.classList.add('active');
+        icon.className = 'fa-solid fa-play';
+        txt.innerText = 'Resume';
+      } else {
+        modal.classList.remove('active');
+        icon.className = 'fa-solid fa-pause';
+        txt.innerText = 'Pause';
+      }
+    }
+
+    /* ==========================================================================
+       SCORING & EVALUATION
+       ========================================================================== */
+    function confirmSubmit() {
+      saveAnswer();
+      let unansweredCount = 0;
+      for (let i = 0; i < 10; i++) {
+        if (questionStates[i] !== 'answered') unansweredCount++;
+      }
+
+      document.getElementById('submit-modal-summary').innerText = 
+        unansweredCount > 0 
+          ? `You have ${unansweredCount} unanswered/skipped question(s). Are you sure you want to submit?`
+          : `All questions answered. Ready to view your performance report?`;
+
+      openModal('modal-submit');
+    }
+
+    function isAnswerCorrect(given, expected) {
+      if (given === undefined || given === null || given === '') return false;
+      const numGiven = parseFloat(given);
+      const numExpected = parseFloat(expected);
+      if (isNaN(numGiven)) return false;
+      return Math.abs(numGiven - numExpected) <= 0.05;
+    }
+
+    function finalizeExam() {
+      clearInterval(timerInterval);
+      closeModal('modal-submit');
+
+      let score = 0;
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+
+      const evalResults = [];
+
+      currentTestSet.forEach((q, idx) => {
+        const userVal = userAnswers[idx];
+        let status = 'unanswered';
+        let earned = 0;
+
+        if (q.parts) {
+          let allCorrect = true;
+          let hasVal = Array.isArray(userVal);
+
+          if (hasVal) {
+            q.parts.forEach((p, pIdx) => {
+              if (!isAnswerCorrect(userVal[pIdx], p.answer)) allCorrect = false;
+            });
+            if (allCorrect) {
+              status = 'correct'; earned = 1; correct++;
+            } else {
+              status = 'wrong'; earned = -1; wrong++;
+            }
+          } else {
+            unanswered++;
+          }
+        } else {
+          if (userVal !== undefined && userVal !== '') {
+            if (isAnswerCorrect(userVal, q.answer)) {
+              status = 'correct'; earned = 1; correct++;
+            } else {
+              status = 'wrong'; earned = -1; wrong++;
+            }
+          } else {
+            unanswered++;
+          }
+        }
+
+        score += earned;
+        evalResults.push({ question: q, userVal, status, earned });
+      });
+
+      renderResults(score, correct, wrong, unanswered, evalResults);
+      showPage('page-result');
+    }
+
+    function renderResults(score, correct, wrong, unanswered, evalResults) {
+      document.getElementById('score-banner').innerText = `${score} / 10`;
+      
+      const accuracy = Math.max(0, Math.round((correct / 10) * 100));
+      document.getElementById('metric-accuracy').innerText = `${accuracy}%`;
+      document.getElementById('metric-correct').innerText = correct;
+      document.getElementById('metric-wrong').innerText = wrong;
+      document.getElementById('metric-unanswered').innerText = unanswered;
+
+      const badge = document.getElementById('result-badge');
+      const msg = document.getElementById('result-tier-msg');
+
+      if (accuracy >= 90) {
+        badge.innerText = 'Excellent 🏆'; badge.style.color = '#22c55e';
+        msg.innerText = 'Outstanding mastery of Class 9 Science concepts!';
+      } else if (accuracy >= 75) {
+        badge.innerText = 'Very Good ⭐'; badge.style.color = '#3b82f6';
+        msg.innerText = 'Strong numerical solving ability. Minor review required.';
+      } else if (accuracy >= 50) {
+        badge.innerText = 'Good 👍'; badge.style.color = '#eab308';
+        msg.innerText = 'Fair foundation, but focus on formula substitutions.';
+      } else {
+        badge.innerText = 'Keep Practising 📚'; badge.style.color = '#ef4444';
+        msg.innerText = 'Revise key NCERT formulas and try again!';
+      }
+
+      const container = document.getElementById('review-list-container');
+      container.innerHTML = '';
+
+      evalResults.forEach((res, i) => {
+        const q = res.question;
+        const item = document.createElement('div');
+        item.className = `review-item ${res.status}-item`;
+        item.setAttribute('data-status', res.status);
+
+        let statusText = res.status === 'correct' ? '<span style="color:var(--status-green)">✓ Correct (+1)</span>' :
+                         res.status === 'wrong' ? '<span style="color:var(--status-red)">✗ Wrong (−1)</span>' :
+                         '<span style="color:var(--text-muted)">○ Unanswered (0)</span>';
+
+        let userAnsStr = '';
+        let correctAnsStr = '';
+
+        if (q.parts) {
+          q.parts.forEach((p, pIdx) => {
+            const uV = (res.userVal && res.userVal[pIdx]) ? res.userVal[pIdx] : 'None';
+            userAnsStr += `<div>${p.label}: <strong>${uV} ${p.unit}</strong></div>`;
+            correctAnsStr += `<div>${p.label}: <strong>${p.answer} ${p.unit}</strong></div>`;
+          });
+        } else {
+          userAnsStr = `${res.userVal || 'None'} ${q.unit}`;
+          correctAnsStr = `${q.answer} ${q.unit}`;
+        }
+
+        item.innerHTML = `
+          <div class="review-status-head">
+            <span>Question ${i + 1} (${q.chapter.toUpperCase()})</span>
+            <span>${statusText}</span>
+          </div>
+          <p style="margin-bottom:15px; font-size:1.05rem;">${q.question}</p>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin-bottom:10px;">
+            <div><small style="color:var(--text-muted)">Your Answer:</small><div>${userAnsStr}</div></div>
+            <div><small style="color:var(--text-muted)">Correct Answer:</small><div>${correctAnsStr}</div></div>
+          </div>
+          <div class="step-solution">
+            <strong>Formula:</strong> <code>${q.formula}</code><br/>
+            <strong>Step-by-Step Solution:</strong> ${q.solution}
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function filterReview(type) {
+      const items = document.querySelectorAll('.review-item');
+      items.forEach(item => {
+        if (type === 'all') {
+          item.style.display = 'block';
+        } else {
+          const status = item.getAttribute('data-status');
+          item.style.display = (status === 'wrong' || status === 'unanswered') ? 'block' : 'none';
+        }
+      });
+    }
+
+    /* ==========================================================================
+       UI HELPERS & COUNTDOWN
+       ========================================================================== */
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    function updateDailyCountdown() {
+      const now = new Date();
+      const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const diff = nextDay - now;
+
+      const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
+      const mins = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+      const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+
+      document.getElementById('daily-countdown').innerText = `${hrs}:${mins}:${secs}`;
+    }
+
+    window.onload = () => {
+      updateDailyCountdown();
+      setInterval(updateDailyCountdown, 1000);
+    };
+  </script>
+</body>
+</html>
